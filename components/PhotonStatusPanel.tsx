@@ -40,7 +40,10 @@ export function PhotonStatusPanel({
         body: JSON.stringify({ courseId }),
       });
       const data = await res.json();
-      setResult({ ok: Boolean(data.ok), note: data.note ?? "Test sent." });
+      setResult({
+        ok: res.ok && Boolean(data.ok),
+        note: data.note ?? data.error ?? "Test sent.",
+      });
       router.refresh();
     } catch (e) {
       setResult({ ok: false, note: (e as Error).message });

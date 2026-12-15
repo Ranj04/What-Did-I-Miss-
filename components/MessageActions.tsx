@@ -9,20 +9,28 @@ import { CalendarClock, Send, MessageSquarePlus } from "lucide-react";
 export function MessageActions({ courseId }: { courseId: string }) {
   const router = useRouter();
   const [loading, setLoading] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   async function send(key: string, body: Record<string, unknown>, url: string) {
     setLoading(key);
-    await fetch(url, {
+    setError(null);
+    const res = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
     });
+    if (!res.ok) {
+      // These routes are admin-only in production (ADMIN_TOKEN / webhook secret).
+      const data = await res.json().catch(() => ({}));
+      setError(data.error ?? `Request failed (${res.status})`);
+    }
     router.refresh();
     setLoading(null);
   }
 
   return (
     <div className="flex flex-wrap gap-2">
+      {error && <p className="w-full text-xs text-rose-600">{error}</p>}
       <button
         onClick={() =>
           send(

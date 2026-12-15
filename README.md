@@ -96,7 +96,7 @@ Every send is persisted (direction, status `sent|failed|demo`, provider id) so t
 1. Create a Photon/Spectrum project **or** a Slack app (bot token scope `chat:write`).
 2. Connect one messaging platform — **Slack preferred**.
 3. Add the env vars below to `.env.local`.
-4. Configure the inbound webhook URL to `…/api/photon/webhook` (set `PHOTON_WEBHOOK_SECRET`).
+4. Configure the inbound webhook URL to `…/api/photon/webhook`, set `PHOTON_WEBHOOK_SECRET`, and have the sender pass it in the `x-photon-webhook-secret` header.
 5. Run the app and open the **Messages** tab.
 6. Click **Send Test Message** — confirm it lands in your channel (or is logged in demo mode).
 7. Generate a catch-up plan and confirm the **catch-up summary** is delivered.
@@ -117,6 +117,15 @@ Copy `.env.example` → `.env.local`. **All are optional** — every integration
 | Photon (hub) | `PHOTON_API_KEY`, `PHOTON_BASE_URL`, `PHOTON_PROJECT_ID`, `PHOTON_WEBHOOK_SECRET` |
 | Photon (routing) | `PHOTON_DEFAULT_PLATFORM`, `PHOTON_DEFAULT_RECIPIENT`, `PHOTON_SLACK_CHANNEL_ID`, `PHOTON_DISCORD_CHANNEL_ID`, `PHOTON_TELEGRAM_CHAT_ID` |
 | Photon (direct send) | `PHOTON_SLACK_BOT_TOKEN`, `PHOTON_DISCORD_WEBHOOK_URL`, `PHOTON_TELEGRAM_BOT_TOKEN` |
+| Admin routes | `ADMIN_TOKEN` |
+
+### Protected routes
+
+Every route works with no keys under `npm run dev`. In a production build (`NODE_ENV=production`):
+
+- `/api/demo/reset`, `/api/photon/send` and `/api/photon/test` are admin-only. They need `ADMIN_TOKEN`, sent as the `x-admin-token` header (or `Authorization: Bearer …`), and refuse every request while `ADMIN_TOKEN` is unset. The browser never sends the token, so in a production build **Reset demo**, **Send Test Message**, **Send Deadline Update** and **Send Practice Nudge** show the refusal instead of running (**Start Demo** still opens the dashboard).
+- `/api/photon/webhook` needs `PHOTON_WEBHOOK_SECRET`, sent as the `x-photon-webhook-secret` header or a `secret` field in the JSON body, and refuses every request while it is unset. The browser never sends the secret, so **Simulate Incoming Question** only works under `npm run dev` with no secret set.
+- These routes and the webhook are rate limited per client IP. The limiter keeps its counts in memory, so each server or edge instance counts on its own.
 
 ---
 
@@ -146,7 +155,7 @@ No keys required to run: with an empty env the app boots in **demo mode** (in-me
 10. **Messages** tab: click **Send Deadline Update** to deliver *"Deadline update: Project 2 is now due Friday at 11:59 PM."*, and **Simulate Incoming Question** to see a memory-aware auto-reply.
 11. **Integrations** page: confirm all four technologies — Butterbase, RocketRide, XTrace, Photon — with the Photon detail card showing mode, platform, destination, and the inbound webhook route.
 
-Reset anytime with **Reset demo** (dashboard) or `POST /api/demo/reset`.
+Reset anytime with **Reset demo** (dashboard) or `POST /api/demo/reset` (admin-only in production; see [Protected routes](#protected-routes)).
 
 ---
 

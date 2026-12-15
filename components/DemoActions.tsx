@@ -17,7 +17,9 @@ export function StartDemoButton({
 
   async function start() {
     setLoading(true);
-    await fetch("/api/demo/reset", { method: "POST" });
+    // Reseeding is admin-only in production; if it is refused, the dashboard
+    // still opens with the current data.
+    await fetch("/api/demo/reset", { method: "POST" }).catch(() => null);
     router.push("/dashboard");
     router.refresh();
   }
@@ -33,17 +35,27 @@ export function StartDemoButton({
 export function ResetDemoButton() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   async function reset() {
     setLoading(true);
-    await fetch("/api/demo/reset", { method: "POST" });
+    setError(null);
+    const res = await fetch("/api/demo/reset", { method: "POST" });
+    if (!res.ok) {
+      // Reset is admin-only in production (ADMIN_TOKEN); show why it was refused.
+      const data = await res.json().catch(() => ({}));
+      setError(data.error ?? `Reset failed (${res.status})`);
+    }
     router.refresh();
     setLoading(false);
   }
   return (
-    <button onClick={reset} disabled={loading} className="btn-secondary">
-      <RotateCcw className="h-4 w-4" />
-      {loading ? "Resetting…" : "Reset demo"}
-    </button>
+    <span className="inline-flex flex-col items-start gap-1">
+      <button onClick={reset} disabled={loading} className="btn-secondary">
+        <RotateCcw className="h-4 w-4" />
+        {loading ? "Resetting…" : "Reset demo"}
+      </button>
+      {error && <span className="text-xs text-rose-600">{error}</span>}
+    </span>
   );
 }
 
