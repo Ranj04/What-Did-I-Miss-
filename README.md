@@ -65,7 +65,7 @@ Every service has a clean adapter in `lib/` with environment variables, `TODO(*-
 ### How **Butterbase** is used (backend)
 `lib/butterbase.ts` is the entire backend seam: auth helpers, courses, materials + storage, catch-up sessions, checklist tasks, quiz attempts, agent events, Photon message log, a queryable mirror of memory events, and the **AI Model Gateway** (`modelGatewayChat`). **This is wired to a live Butterbase backend** (app `app_2tcinxzld4o0`, 10 tables) — every function calls the auto-generated REST data API at `{NEXT_PUBLIC_BUTTERBASE_URL}/v1/{BUTTERBASE_APP_ID}/{table}` with `camelCase ↔ snake_case` mapping. When no Butterbase keys are present, the **same** functions fall back to an in-memory store (`lib/store.ts`) so the app still runs end-to-end. `lib/seed.ts` mirrors the CSC 413 demo into the live backend (used by **Reset demo**).
 
-> Live wiring (already configured in `.env.local`): `NEXT_PUBLIC_BUTTERBASE_URL`, `BUTTERBASE_API_KEY`, `BUTTERBASE_APP_ID`, optional `BUTTERBASE_MODEL_GATEWAY_KEY`, and `BUTTERBASE_DEFAULT_MODEL` (the AI gateway model; defaults to the cheaper `anthropic/claude-haiku-4.5` for demos). The schema was provisioned via the Butterbase MCP and matches `lib/types.ts` 1:1.
+> Live wiring (set these in `.env.local`, created from `.env.example`): `NEXT_PUBLIC_BUTTERBASE_URL`, `BUTTERBASE_API_KEY`, `BUTTERBASE_APP_ID`, optional `BUTTERBASE_MODEL_GATEWAY_KEY`, and `BUTTERBASE_DEFAULT_MODEL` (the AI gateway model; defaults to the cheaper `anthropic/claude-haiku-4.5` for demos). The schema was provisioned via the Butterbase MCP and matches `lib/types.ts` 1:1.
 
 ### How **XTrace** is used (persistent, self-revising memory)
 `lib/xtrace.ts` provides `writeMemory`, `searchMemory`, `supersedeMemory`, `getCourseMemories`, `getStudentMemories`, `getSupersededMemories`. Memory is the spine of personalization: learning gaps drive warnings, and **supersession** (not deletion) is how a changed deadline is reconciled while preserving history.
@@ -131,13 +131,17 @@ Every route works with no keys under `npm run dev`. In a production build (`NODE
 
 ## Local setup
 
+Needs Node.js 20.9 or newer.
+
 ```bash
 npm install
 npm run dev
 # open http://localhost:3000
 ```
 
-No keys required to run: with an empty env the app boots in **demo mode** (in-memory store) with the CSC 413 course seeded. With the provided `.env.local`, Butterbase runs **live** — reads/writes hit the real backend and Pipeline E calls the live AI gateway — while RocketRide/XTrace/Photon stay in mock mode. Click **Start Demo** either way to (re)seed CSC 413.
+Checks: `npm run lint`, `npm test` (Vitest, runs in demo mode with all integration keys cleared), `npm run build`.
+
+No keys required to run: with an empty env the app boots in **demo mode** (in-memory store) with the CSC 413 course seeded. The in-memory store lives in one server process, so demo mode is meant for local runs: on serverless or edge hosts each instance has its own copy and writes can disappear between requests. With the `BUTTERBASE_*` keys set in `.env.local`, Butterbase runs **live** — reads/writes hit the real backend and Pipeline E calls the live AI gateway — while RocketRide/XTrace/Photon stay in mock mode. Click **Start Demo** either way to (re)seed CSC 413.
 
 ---
 
@@ -234,6 +238,6 @@ and confirm `.env.local` is **not** committed (it's git-ignored).
 This project targets the **Agentic AI SF Hackathon** (hackathon slug `agentic-ai-Hackathon`).
 
 - **Butterbase app:** `app_2tcinxzld4o0` (`what-did-i-miss`) — include this app id in the submission so the Butterbase-usage scoring (DB + AI gateway) applies.
-- **Repo:** _add your repo URL here._
+- **Repo:** https://github.com/Ranj04/What-Did-I-Miss-
 - **Demo URL:** local `http://localhost:3000` (run `npm install && npm run dev`), or your deployed URL.
 - Submitted via the Butterbase MCP `prep_and_submit_hackathon_entry` flow.
