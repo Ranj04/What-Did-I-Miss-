@@ -32,6 +32,7 @@ export async function POST(req: Request) {
     const courseId = idString(body.courseId, "courseId");
     const userId = "user_demo";
     const reply = body.reply ?? false;
+    if (typeof reply !== "boolean") return badRequest("reply must be a boolean");
 
     const matches = await searchMemory(query, { courseId, userId, includeSuperseded: false });
 

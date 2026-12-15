@@ -13,6 +13,15 @@ function post(path: string, body: unknown, ip: string) {
 
 beforeEach(() => resetRateLimits());
 
+describe("memory search input", () => {
+  it("requires reply to be a boolean", async () => {
+    const res = await memorySearch(
+      post("/api/memory/search", { query: "chat", courseId: "course_csc413", reply: "false" }, "10.0.0.9")
+    );
+    expect(res.status).toBe(400);
+  });
+});
+
 describe("public write routes are rate limited per client", () => {
   it("returns 429 after the per-minute limit, without blocking other clients", async () => {
     // Bodies are invalid on purpose: the limiter runs before validation, so no
