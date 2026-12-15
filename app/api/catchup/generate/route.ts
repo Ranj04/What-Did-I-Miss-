@@ -1,5 +1,13 @@
 import { NextResponse } from "next/server";
 import { runCatchUpAgent } from "@/lib/agents";
+import { badRequest, serverError } from "@/lib/http";
+import {
+  dateString,
+  idString,
+  objectValue,
+  requiredString,
+  ValidationError,
+} from "@/lib/validation";
 
 // POST /api/catchup/generate
 // Body: { userId, courseId, question, missedStartDate, missedEndDate }
@@ -8,21 +16,26 @@ export const runtime = "edge";
 
 export async function POST(req: Request) {
   try {
-    const body = await req.json();
-    const {
-      userId = "user_demo",
-      courseId,
-      question,
-      missedStartDate = "2026-05-25T00:00:00.000Z",
-      missedEndDate = "2026-06-02T00:00:00.000Z",
-    } = body ?? {};
-
-    if (!courseId || !question) {
-      return NextResponse.json(
-        { error: "courseId and question are required" },
-        { status: 400 }
-      );
+    let json: unknown;
+    try {
+      json = await req.json();
+    } catch {
+      return badRequest("invalid JSON");
     }
+    const body = objectValue(json);
+    const userId = "user_demo";
+    const courseId = idString(body.courseId, "courseId");
+    const question = requiredString(body.question, "question", 2_000);
+    const missedStartDate = dateString(
+      body.missedStartDate,
+      "missedStartDate",
+      "2026-05-25T00:00:00.000Z"
+    );
+    const missedEndDate = dateString(
+      body.missedEndDate,
+      "missedEndDate",
+      "2026-06-02T00:00:00.000Z"
+    );
 
     const result = await runCatchUpAgent({
       userId,
@@ -34,9 +47,7 @@ export async function POST(req: Request) {
 
     return NextResponse.json(result);
   } catch (err) {
-    return NextResponse.json(
-      { error: (err as Error).message ?? "catch-up failed" },
-      { status: 500 }
-    );
+    if (err instanceof ValidationError) return badRequest(err.message);
+    return serverError("catch-up", err);
   }
 }

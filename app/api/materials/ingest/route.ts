@@ -2,7 +2,15 @@ import { NextResponse } from "next/server";
 import { storeMaterial } from "@/lib/butterbase";
 import { runDocumentIngestionPipeline } from "@/lib/rocketride";
 import { writeMemory } from "@/lib/xtrace";
-import type { SourceType } from "@/lib/types";
+import { badRequest, serverError } from "@/lib/http";
+import {
+  enumValue,
+  idString,
+  objectValue,
+  optionalString,
+  SOURCE_TYPES,
+  ValidationError,
+} from "@/lib/validation";
 
 // POST /api/materials/ingest
 // Pipeline A: parse -> classify -> extract -> store (Butterbase) -> memory (XTrace)
@@ -10,20 +18,25 @@ export const runtime = "edge";
 
 export async function POST(req: Request) {
   try {
-    const body = await req.json();
-    const {
-      courseId,
-      userId = "user_demo",
-      fileName = "Untitled.txt",
-      materialType = "text/plain",
-      sourceType = "other" as SourceType,
-      parsedText = "",
-      fileUrl = `mock://storage/${Date.now()}`,
-    } = body ?? {};
-
-    if (!courseId) {
-      return NextResponse.json({ error: "courseId is required" }, { status: 400 });
+    let json: unknown;
+    try {
+      json = await req.json();
+    } catch {
+      return badRequest("invalid JSON");
     }
+    const body = objectValue(json);
+    const courseId = idString(body.courseId, "courseId");
+    const userId = "user_demo";
+    const fileName = optionalString(body.fileName, "fileName", 255, "Untitled.txt");
+    const materialType = optionalString(body.materialType, "materialType", 100, "text/plain");
+    const sourceType = enumValue(body.sourceType, "sourceType", SOURCE_TYPES, "other");
+    const parsedText = optionalString(body.parsedText, "parsedText", 100_000);
+    const fileUrl = optionalString(
+      body.fileUrl,
+      "fileUrl",
+      2_000,
+      `mock://storage/${Date.now()}`
+    );
 
     // RocketRide A — extract structured data from the raw text.
     const extraction = await runDocumentIngestionPipeline({
@@ -58,9 +71,7 @@ export async function POST(req: Request) {
 
     return NextResponse.json({ material, extraction, memoriesWritten });
   } catch (err) {
-    return NextResponse.json(
-      { error: (err as Error).message ?? "ingest failed" },
-      { status: 500 }
-    );
+    if (err instanceof ValidationError) return badRequest(err.message);
+    return serverError("ingest", err);
   }
 }

@@ -3,6 +3,14 @@ import { storeQuizAttempt } from "@/lib/butterbase";
 import { gradeQuizAnswer, type QuizQuestion } from "@/lib/rocketride";
 import { sendPracticeNudge } from "@/lib/photon";
 import { writeMemory } from "@/lib/xtrace";
+import { badRequest, serverError } from "@/lib/http";
+import {
+  idString,
+  objectValue,
+  quizQuestion,
+  requiredString,
+  ValidationError,
+} from "@/lib/validation";
 
 // POST /api/quiz/submit
 // Pipeline C: grade -> detect weakness -> store attempt (Butterbase)
@@ -11,21 +19,17 @@ export const runtime = "edge";
 
 export async function POST(req: Request) {
   try {
-    const body = await req.json();
-    const {
-      userId = "user_demo",
-      courseId,
-      question,
-      studentAnswer,
-    }: { userId?: string; courseId: string; question: QuizQuestion; studentAnswer: string } =
-      body ?? {};
-
-    if (!courseId || !question || studentAnswer == null) {
-      return NextResponse.json(
-        { error: "courseId, question and studentAnswer are required" },
-        { status: 400 }
-      );
+    let json: unknown;
+    try {
+      json = await req.json();
+    } catch {
+      return badRequest("invalid JSON");
     }
+    const body = objectValue(json);
+    const userId = "user_demo";
+    const courseId = idString(body.courseId, "courseId");
+    const question: QuizQuestion = quizQuestion(body.question);
+    const studentAnswer = requiredString(body.studentAnswer, "studentAnswer", 2_000);
 
     const grade = await gradeQuizAnswer({ question, studentAnswer });
 
@@ -60,9 +64,7 @@ export async function POST(req: Request) {
 
     return NextResponse.json({ grade, attempt, learningGapMemory, nudge });
   } catch (err) {
-    return NextResponse.json(
-      { error: (err as Error).message ?? "quiz submit failed" },
-      { status: 500 }
-    );
+    if (err instanceof ValidationError) return badRequest(err.message);
+    return serverError("quiz submit", err);
   }
 }

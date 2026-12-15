@@ -1,5 +1,16 @@
 import { NextResponse } from "next/server";
 import { supersedeMemory, writeMemory } from "@/lib/xtrace";
+import { badRequest, serverError } from "@/lib/http";
+import {
+  enumValue,
+  idString,
+  MEMORY_SOURCES,
+  MEMORY_TYPES,
+  objectValue,
+  optionalId,
+  requiredString,
+  ValidationError,
+} from "@/lib/validation";
 
 // POST /api/memory/write
 // Body (write):     { userId, courseId, memoryText, memoryType, source }
@@ -8,22 +19,19 @@ export const runtime = "edge";
 
 export async function POST(req: Request) {
   try {
-    const body = await req.json();
-    const {
-      userId = "user_demo",
-      courseId,
-      memoryText,
-      memoryType = "course_fact",
-      source = "manual",
-      supersedesMemoryId,
-    } = body ?? {};
-
-    if (!courseId || !memoryText) {
-      return NextResponse.json(
-        { error: "courseId and memoryText are required" },
-        { status: 400 }
-      );
+    let json: unknown;
+    try {
+      json = await req.json();
+    } catch {
+      return badRequest("invalid JSON");
     }
+    const body = objectValue(json);
+    const userId = "user_demo";
+    const courseId = idString(body.courseId, "courseId");
+    const memoryText = requiredString(body.memoryText, "memoryText", 2_000);
+    const memoryType = enumValue(body.memoryType, "memoryType", MEMORY_TYPES, "course_fact");
+    const source = enumValue(body.source, "source", MEMORY_SOURCES, "manual");
+    const supersedesMemoryId = optionalId(body.supersedesMemoryId, "supersedesMemoryId");
 
     if (supersedesMemoryId) {
       const result = await supersedeMemory(supersedesMemoryId, {
@@ -39,9 +47,7 @@ export async function POST(req: Request) {
     const created = await writeMemory({ userId, courseId, memoryText, memoryType, source });
     return NextResponse.json({ created });
   } catch (err) {
-    return NextResponse.json(
-      { error: (err as Error).message ?? "memory write failed" },
-      { status: 500 }
-    );
+    if (err instanceof ValidationError) return badRequest(err.message);
+    return serverError("memory write", err);
   }
 }

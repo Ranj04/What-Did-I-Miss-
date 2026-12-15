@@ -1,31 +1,42 @@
 import { NextResponse } from "next/server";
 import { createCourse, listCourses } from "@/lib/butterbase";
+import { badRequest, serverError } from "@/lib/http";
+import {
+  objectValue,
+  optionalString,
+  requiredString,
+  ValidationError,
+} from "@/lib/validation";
 
 // GET  /api/courses        — list courses for the demo user
 // POST /api/courses        — create a course
 export const runtime = "edge";
 
 export async function GET() {
-  const courses = await listCourses("user_demo");
-  return NextResponse.json({ courses });
+  try {
+    const courses = await listCourses("user_demo");
+    return NextResponse.json({ courses });
+  } catch (err) {
+    return serverError("list courses", err);
+  }
 }
 
 export async function POST(req: Request) {
   try {
-    const body = await req.json();
-    const {
-      userId = "user_demo",
-      name,
-      professor = "",
-      term = "",
-      description = "",
-      currentUnit = "",
-      currentProject = "",
-    } = body ?? {};
-
-    if (!name) {
-      return NextResponse.json({ error: "name is required" }, { status: 400 });
+    let json: unknown;
+    try {
+      json = await req.json();
+    } catch {
+      return badRequest("invalid JSON");
     }
+    const body = objectValue(json);
+    const userId = "user_demo";
+    const name = requiredString(body.name, "name", 200);
+    const professor = optionalString(body.professor, "professor", 200);
+    const term = optionalString(body.term, "term", 200);
+    const description = optionalString(body.description, "description", 2_000);
+    const currentUnit = optionalString(body.currentUnit, "currentUnit", 200);
+    const currentProject = optionalString(body.currentProject, "currentProject", 200);
 
     const course = await createCourse({
       userId,
@@ -38,9 +49,7 @@ export async function POST(req: Request) {
     });
     return NextResponse.json({ course });
   } catch (err) {
-    return NextResponse.json(
-      { error: (err as Error).message ?? "create failed" },
-      { status: 500 }
-    );
+    if (err instanceof ValidationError) return badRequest(err.message);
+    return serverError("create course", err);
   }
 }

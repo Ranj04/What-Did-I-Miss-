@@ -1,6 +1,13 @@
 import { NextResponse } from "next/server";
 import { searchMemory } from "@/lib/xtrace";
 import { runPhotonReplyPipeline } from "@/lib/rocketride";
+import { badRequest, serverError } from "@/lib/http";
+import {
+  idString,
+  objectValue,
+  requiredString,
+  ValidationError,
+} from "@/lib/validation";
 
 // POST /api/memory/search
 // Body: { query, courseId, userId?, reply? }
@@ -10,14 +17,17 @@ export const runtime = "edge";
 
 export async function POST(req: Request) {
   try {
-    const body = await req.json();
-    const { query, courseId, userId = "user_demo", reply = false } = body ?? {};
-    if (!query || !courseId) {
-      return NextResponse.json(
-        { error: "query and courseId are required" },
-        { status: 400 }
-      );
+    let json: unknown;
+    try {
+      json = await req.json();
+    } catch {
+      return badRequest("invalid JSON");
     }
+    const body = objectValue(json);
+    const query = requiredString(body.query, "query", 2_000);
+    const courseId = idString(body.courseId, "courseId");
+    const userId = "user_demo";
+    const reply = body.reply ?? false;
 
     const matches = await searchMemory(query, { courseId, userId, includeSuperseded: false });
 
@@ -28,9 +38,7 @@ export async function POST(req: Request) {
 
     return NextResponse.json({ matches, answer });
   } catch (err) {
-    return NextResponse.json(
-      { error: (err as Error).message ?? "memory search failed" },
-      { status: 500 }
-    );
+    if (err instanceof ValidationError) return badRequest(err.message);
+    return serverError("memory search", err);
   }
 }
