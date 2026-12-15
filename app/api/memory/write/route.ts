@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { supersedeMemory, writeMemory } from "@/lib/xtrace";
+import { listMemoryRefs } from "@/lib/butterbase";
 import { badRequest, serverError } from "@/lib/http";
 import { guardRate } from "@/lib/security";
 import {
@@ -38,6 +39,14 @@ export async function POST(req: Request) {
     const supersedesMemoryId = optionalId(body.supersedesMemoryId, "supersedesMemoryId");
 
     if (supersedesMemoryId) {
+      // Only a memory that belongs to this course can be superseded.
+      const existing = (await listMemoryRefs(courseId)).find((m) => m.id === supersedesMemoryId);
+      if (!existing) {
+        return NextResponse.json(
+          { error: "supersedesMemoryId not found in this course" },
+          { status: 404 }
+        );
+      }
       const result = await supersedeMemory(supersedesMemoryId, {
         userId,
         courseId,

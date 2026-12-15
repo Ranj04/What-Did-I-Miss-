@@ -70,6 +70,38 @@ describe("API route validation and errors", () => {
     expect((await res.json()).created.userId).toBe("user_demo");
   });
 
+  it("only supersedes a memory that belongs to the given course", async () => {
+    const first = await writeMemory(
+      jsonRequest("http://localhost/api/memory/write", {
+        courseId: "course_other",
+        memoryText: "Quiz moved to Monday.",
+        memoryType: "deadline",
+      })
+    );
+    const otherId = (await first.json()).created.id as string;
+
+    const cross = await writeMemory(
+      jsonRequest("http://localhost/api/memory/write", {
+        courseId: "course_csc413",
+        memoryText: "Quiz moved to Tuesday.",
+        memoryType: "deadline",
+        supersedesMemoryId: otherId,
+      })
+    );
+    expect(cross.status).toBe(404);
+
+    const same = await writeMemory(
+      jsonRequest("http://localhost/api/memory/write", {
+        courseId: "course_other",
+        memoryText: "Quiz moved to Tuesday.",
+        memoryType: "deadline",
+        supersedesMemoryId: otherId,
+      })
+    );
+    expect(same.status).toBe(200);
+    expect((await same.json()).superseded.status).toBe("superseded");
+  });
+
   it("accepts a valid catch-up request and ignores a client userId", async () => {
     const res = await generateCatchUp(
       jsonRequest("http://localhost/api/catchup/generate", {
