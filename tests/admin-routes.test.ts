@@ -84,6 +84,11 @@ describe("admin routes with ADMIN_TOKEN set (demo mode)", () => {
     expect(message.userId).toBe("user_demo");
   });
 
+  it("test rejects a malformed body but accepts an empty one", async () => {
+    expect((await test(post("/api/photon/test", "{broken", ADMIN))).status).toBe(400);
+    expect((await test(post("/api/photon/test", undefined, ADMIN))).status).toBe(200);
+  });
+
   it("test sends a demo connectivity check", async () => {
     const res = await test(post("/api/photon/test", { courseId: "course_csc413" }, ADMIN));
     expect(res.status).toBe(200);

@@ -16,7 +16,16 @@ export async function POST(req: Request) {
   const denied = requireAdmin(req, "photon-test", 5);
   if (denied) return denied;
 
-  const body = await req.json().catch(() => ({}));
+  // An empty body is fine (defaults apply); a body that isn't valid JSON is not.
+  const raw = await req.text();
+  let body: unknown = {};
+  if (raw.trim()) {
+    try {
+      body = JSON.parse(raw);
+    } catch {
+      return badRequest("invalid JSON body");
+    }
+  }
   const { courseId } = (body ?? {}) as { courseId?: unknown };
   if (courseId !== undefined && (typeof courseId !== "string" || !ID_RE.test(courseId))) {
     return badRequest("courseId is invalid");
