@@ -46,6 +46,17 @@ describe("rateLimit", () => {
   });
 });
 
+describe("rateLimit eviction", () => {
+  it("keeps recent clients' counts when the bucket table fills up", () => {
+    const t = 5_000_000;
+    rateLimit("busy", 1, 60_000, t);
+    for (let i = 0; i < 5000; i++) rateLimit(`filler-${i}`, 1, 60_000, t);
+    // "busy" was the oldest entry and may be evicted, but the newest fillers
+    // must still be limited.
+    expect(rateLimit("filler-4999", 1, 60_000, t).ok).toBe(false);
+  });
+});
+
 describe("requireAdmin", () => {
   it("is open in local dev when ADMIN_TOKEN is unset", () => {
     vi.stubEnv("NODE_ENV", "development");

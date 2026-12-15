@@ -29,6 +29,9 @@ export function safeEqual(a: string, b: string): boolean {
   return diff === 0;
 }
 
+// cf-connecting-ip is set by Cloudflare (Butterbase Edge SSR) and x-real-ip /
+// x-forwarded-for by Vercel and most proxies. On a host with no proxy in front,
+// clients can set these headers themselves, so the limits are best-effort.
 export function clientIp(req: Request): string {
   const h = req.headers;
   return (
@@ -57,7 +60,15 @@ export function rateLimit(
   if (!b || b.resetAt <= now) {
     if (buckets.size >= MAX_BUCKETS) {
       for (const [k, v] of buckets) if (v.resetAt <= now) buckets.delete(k);
-      if (buckets.size >= MAX_BUCKETS) buckets.clear();
+      // Still full: drop the oldest tenth (Map keeps insertion order) rather
+      // than clearing every client's count.
+      if (buckets.size >= MAX_BUCKETS) {
+        let drop = Math.ceil(MAX_BUCKETS / 10);
+        for (const k of buckets.keys()) {
+          if (drop-- <= 0) break;
+          buckets.delete(k);
+        }
+      }
     }
     b = { count: 0, resetAt: now + windowMs };
     buckets.set(key, b);
