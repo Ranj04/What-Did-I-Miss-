@@ -24,7 +24,7 @@ export default async function CatchUpPage({
             return (
               <span key={name} className="inline-flex items-center gap-1.5 text-xs text-slate-400">
                 <span
-                  className={`flex h-4 w-4 items-center justify-center rounded ring-1 ring-inset ${m.accent}`}
+                  className={`flex h-4 w-4 items-center justify-center rounded-sm ring-1 ring-inset ${m.accent}`}
                 >
                   {m.icon}
                 </span>

@@ -252,7 +252,7 @@ export default async function DashboardPage() {
                   return (
                     <span key={name} className="chip">
                       <span
-                        className={`flex h-4 w-4 items-center justify-center rounded ring-1 ring-inset ${m.accent}`}
+                        className={`flex h-4 w-4 items-center justify-center rounded-sm ring-1 ring-inset ${m.accent}`}
                       >
                         {m.icon}
                       </span>

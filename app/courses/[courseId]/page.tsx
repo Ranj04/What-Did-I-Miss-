@@ -34,7 +34,7 @@ export default async function CourseOverviewPage({
         {/* Catch-up CTA — the primary action on this course */}
         <Link
           href={`/courses/${courseId}/catchup`}
-          className="group flex items-center justify-between gap-4 rounded-2xl border border-brand-200/60 bg-gradient-to-br from-brand-600 to-brand-700 p-5 text-white shadow-soft transition hover:shadow-lift"
+          className="group flex items-center justify-between gap-4 rounded-2xl border border-brand-200/60 bg-linear-to-br from-brand-600 to-brand-700 p-5 text-white shadow-soft transition hover:shadow-lift"
         >
           <div className="flex items-center gap-3.5">
             <span className="flex h-11 w-11 flex-none items-center justify-center rounded-xl bg-white/15">

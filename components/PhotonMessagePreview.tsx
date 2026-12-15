@@ -49,7 +49,7 @@ export function PhotonMessagePreview({ message }: { message: PhotonMessage }) {
       </div>
       <div
         className={cn(
-          "max-w-[82%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed shadow-sm",
+          "max-w-[82%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed shadow-xs",
           outbound
             ? "rounded-br-md bg-brand-600 text-white"
             : "rounded-bl-md border border-slate-200 bg-white text-slate-700"

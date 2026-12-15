@@ -16,7 +16,7 @@ export function SiteHeader() {
     <header className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/85 backdrop-blur-md">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
         <Link href="/" className="flex items-center gap-2.5">
-          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-brand-600 text-white shadow-sm">
+          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-brand-600 text-white shadow-xs">
             <GraduationCap className="h-[18px] w-[18px]" />
           </span>
           <span className="text-[15px] font-semibold tracking-tight text-slate-900">

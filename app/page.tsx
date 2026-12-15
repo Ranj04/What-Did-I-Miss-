@@ -70,7 +70,7 @@ export default function LandingPage() {
             {INTEGRATION_ORDER.map((name) => (
               <span key={name} className="inline-flex items-center gap-1.5 text-slate-500">
                 <span
-                  className={`flex h-4 w-4 items-center justify-center rounded ring-1 ring-inset ${INTEGRATION_META[name].accent}`}
+                  className={`flex h-4 w-4 items-center justify-center rounded-sm ring-1 ring-inset ${INTEGRATION_META[name].accent}`}
                 >
                   {INTEGRATION_META[name].icon}
                 </span>
@@ -170,7 +170,7 @@ export default function LandingPage() {
 
       {/* ------------------------------------------------------------- Demo CTA */}
       <section className="mb-20 mt-4">
-        <div className="relative overflow-hidden rounded-2xl border border-brand-200/60 bg-gradient-to-br from-brand-600 to-brand-700 p-8 text-white shadow-lift sm:p-12">
+        <div className="relative overflow-hidden rounded-2xl border border-brand-200/60 bg-linear-to-br from-brand-600 to-brand-700 p-8 text-white shadow-lift sm:p-12">
           <div className="relative z-10 flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
             <div>
               <h2 className="text-2xl font-bold tracking-tight">See it on a real course in 2 minutes.</h2>

@@ -7,7 +7,7 @@ export function CatchUpPreviewCard() {
   return (
     <div className="relative">
       {/* soft halo */}
-      <div className="absolute -inset-3 -z-10 rounded-[1.6rem] bg-gradient-to-br from-brand-100/60 to-transparent blur-xl" />
+      <div className="absolute -inset-3 -z-10 rounded-[1.6rem] bg-linear-to-br from-brand-100/60 to-transparent blur-xl" />
       <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-lift">
         {/* window chrome */}
         <div className="flex items-center gap-2 border-b border-slate-100 bg-slate-50/80 px-4 py-2.5">

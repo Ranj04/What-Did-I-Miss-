@@ -1,35 +1,163 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
 
-:root {
-  /* Soft, slightly warm off-white — calmer than pure slate-50. */
-  --bg: 249 250 251;
-  --fg: 23 23 28;
+@theme {
+  --color-brand-50: #eef2ff;
+  --color-brand-100: #e0e7ff;
+  --color-brand-200: #c7d2fe;
+  --color-brand-300: #a5b4fc;
+  --color-brand-400: #818cf8;
+  --color-brand-500: #6366f1;
+  --color-brand-600: #4f46e5;
+  --color-brand-700: #4338ca;
+  --color-brand-800: #3730a3;
+  --color-brand-900: #312e81;
+
+  --radius-xl: 0.85rem;
+  --radius-2xl: 1.15rem;
+
+  --shadow-soft:
+    0 1px 2px rgba(23, 23, 28, 0.04), 0 4px 16px rgba(23, 23, 28, 0.05);
+  --shadow-lift:
+    0 2px 4px rgba(23, 23, 28, 0.04), 0 12px 32px rgba(23, 23, 28, 0.09);
+
+  --animate-fade-in: fade-in 0.35s ease-out both;
+  --animate-fade-in-fast: fade-in-fast 0.25s ease-out both;
+  --animate-pulseline: pulseline 1.2s ease-in-out infinite;
+
+  @keyframes fade-in {
+    0% {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  @keyframes fade-in-fast {
+    0% {
+      opacity: 0;
+    }
+    100% {
+      opacity: 1;
+    }
+  }
+  @keyframes pulseline {
+    0%,
+    100% {
+      opacity: 0.4;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
 }
 
-html,
-body {
-  background: rgb(var(--bg));
-  color: rgb(var(--fg));
+/*
+  The default border color has changed to `currentcolor` in Tailwind CSS v4,
+  so we've added these compatibility styles to make sure everything still
+  looks the same as it did with Tailwind CSS v3.
+
+  If we ever want to remove these styles, we need to add an explicit border
+  color utility to any element that depends on these defaults.
+*/
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentcolor);
+  }
 }
 
-body {
-  font-feature-settings: "cv02", "cv03", "cv04", "cv11", "ss01";
-  -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
+@utility card {
+  @apply rounded-2xl border border-slate-200/80 bg-white shadow-soft;
 }
 
-/* Subtle ambient texture behind the whole app — keeps large surfaces from
+@utility card-pad {
+  @apply p-5 sm:p-6;
+}
+
+@utility card-hover {
+  @apply transition duration-200 hover:-translate-y-0.5 hover:border-slate-300/80 hover:shadow-lift;
+}
+
+@utility muted {
+  @apply text-slate-500;
+}
+
+@utility eyebrow {
+  @apply text-[11px] font-semibold uppercase tracking-[0.14em] text-brand-600;
+}
+
+@utility section-title {
+  @apply text-xs font-semibold uppercase tracking-[0.08em] text-slate-500;
+}
+
+@utility btn {
+  /* Buttons */
+  @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-400 focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-60;
+}
+
+@utility btn-primary {
+  @apply btn bg-brand-600 text-white shadow-xs hover:bg-brand-700 active:bg-brand-800;
+}
+
+@utility btn-secondary {
+  @apply btn border border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50;
+}
+
+@utility btn-ghost {
+  @apply btn font-medium text-slate-600 hover:bg-slate-100;
+}
+
+@utility btn-sm {
+  @apply px-3 py-1.5 text-xs;
+}
+
+@utility input {
+  @apply w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 outline-hidden transition placeholder:text-slate-400 focus:border-brand-400 focus:ring-2 focus:ring-brand-100;
+}
+
+@utility chip {
+  /* Generic chip used for integration / meta pills */
+  @apply inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-600;
+}
+
+@layer utilities {
+  :root {
+    /* Soft, slightly warm off-white — calmer than pure slate-50. */
+    --bg: 249 250 251;
+    --fg: 23 23 28;
+  }
+
+  html,
+  body {
+    background: rgb(var(--bg));
+    color: rgb(var(--fg));
+  }
+
+  body {
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11', 'ss01';
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Subtle ambient texture behind the whole app — keeps large surfaces from
    feeling flat without resorting to glowing gradients. */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    radial-gradient(60rem 40rem at 50% -10rem, rgba(99, 102, 241, 0.06), transparent 60%);
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(
+      60rem 40rem at 50% -10rem,
+      rgba(99, 102, 241, 0.06),
+      transparent 60%
+    );
+  }
 }
 
 @layer base {
@@ -37,53 +165,6 @@ body::before {
   h2,
   h3 {
     letter-spacing: -0.011em;
-  }
-}
-
-@layer components {
-  .card {
-    @apply rounded-2xl border border-slate-200/80 bg-white shadow-soft;
-  }
-  .card-pad {
-    @apply p-5 sm:p-6;
-  }
-  .card-hover {
-    @apply transition duration-200 hover:-translate-y-0.5 hover:border-slate-300/80 hover:shadow-lift;
-  }
-  .muted {
-    @apply text-slate-500;
-  }
-  .eyebrow {
-    @apply text-[11px] font-semibold uppercase tracking-[0.14em] text-brand-600;
-  }
-  .section-title {
-    @apply text-xs font-semibold uppercase tracking-[0.08em] text-slate-500;
-  }
-
-  /* Buttons */
-  .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-60;
-  }
-  .btn-primary {
-    @apply btn bg-brand-600 text-white shadow-sm hover:bg-brand-700 active:bg-brand-800;
-  }
-  .btn-secondary {
-    @apply btn border border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50;
-  }
-  .btn-ghost {
-    @apply btn font-medium text-slate-600 hover:bg-slate-100;
-  }
-  .btn-sm {
-    @apply px-3 py-1.5 text-xs;
-  }
-
-  .input {
-    @apply w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-brand-400 focus:ring-2 focus:ring-brand-100;
-  }
-
-  /* Generic chip used for integration / meta pills */
-  .chip {
-    @apply inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-600;
   }
 }
 

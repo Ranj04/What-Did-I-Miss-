@@ -61,7 +61,7 @@ export function IntegrationBadge({
     <span className={cn("chip", className)}>
       <span
         className={cn(
-          "flex h-4 w-4 items-center justify-center rounded ring-1 ring-inset",
+          "flex h-4 w-4 items-center justify-center rounded-sm ring-1 ring-inset",
           meta.accent
         )}
       >

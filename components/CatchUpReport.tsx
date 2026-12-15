@@ -50,7 +50,7 @@ export function CatchUpReport({
     <div className="grid gap-4">
       {/* ---------------------------------------------------- Hero summary panel */}
       <section className="animate-fade-in overflow-hidden rounded-2xl border border-brand-200/60 bg-white shadow-soft">
-        <div className="border-b border-brand-100 bg-gradient-to-br from-brand-50 to-white px-5 py-4 sm:px-6">
+        <div className="border-b border-brand-100 bg-linear-to-br from-brand-50 to-white px-5 py-4 sm:px-6">
           <div className="flex items-center gap-2">
             <p className="eyebrow">Your catch-up brief</p>
             <Badge variant="success">ready</Badge>

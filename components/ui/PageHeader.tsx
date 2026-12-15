@@ -28,7 +28,7 @@ export function PageHeader({
           <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-slate-500">{subtitle}</p>
         ) : null}
       </div>
-      {actions ? <div className="flex flex-shrink-0 flex-wrap gap-2">{actions}</div> : null}
+      {actions ? <div className="flex shrink-0 flex-wrap gap-2">{actions}</div> : null}
     </div>
   );
 }
