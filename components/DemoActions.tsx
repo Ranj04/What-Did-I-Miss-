@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Play, Plus, RotateCcw } from "lucide-react";
-import { DEMO_COURSE_ID } from "@/lib/demoData";
 
 // "Start Demo" — resets to the seeded CSC 413 state and jumps to the dashboard.
 export function StartDemoButton({

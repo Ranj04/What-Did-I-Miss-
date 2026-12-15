@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ComponentProps } from "react";
 import { BrainCircuit, Search, Sparkles, User, BookOpen, History } from "lucide-react";
 import { Badge } from "./ui/Badge";
 import { SectionHeader } from "./ui/SectionHeader";
@@ -9,7 +9,7 @@ import { SupersededMemoryCard } from "./SupersededMemoryCard";
 import { formatDateTime } from "@/lib/utils";
 import type { MemoryEvent, MemoryType } from "@/lib/types";
 
-const typeBadge: Record<MemoryType, { variant: any; label: string }> = {
+const typeBadge: Record<MemoryType, { variant: ComponentProps<typeof Badge>["variant"]; label: string }> = {
   learning_gap: { variant: "weak", label: "learning gap" },
   deadline: { variant: "urgent", label: "deadline" },
   course_fact: { variant: "info", label: "course fact" },

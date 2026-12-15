@@ -59,7 +59,7 @@ export function CatchUpForm({ courseId }: { courseId: string }) {
       // attach the real per-step detail from the agent events
       setSteps((prev) =>
         prev.map((s) => {
-          const ev = (data.events ?? []).find((e: any) =>
+          const ev = (data.events ?? []).find((e: TimelineEvent) =>
             e.label.toLowerCase().includes(s.label.split(" ")[0].toLowerCase())
           );
           return ev ? { ...s, detail: shortDetail(ev) } : s;
@@ -152,7 +152,24 @@ export function CatchUpForm({ courseId }: { courseId: string }) {
   );
 }
 
-function shortDetail(ev: any): string {
+interface TimelineEventOutput {
+  files?: string[];
+  materialCount?: number;
+  matched?: string[];
+  summary?: unknown;
+  tasks?: number;
+  messageId?: string;
+  status?: string;
+  memoryId?: string;
+  new?: string;
+}
+
+interface TimelineEvent {
+  label: string;
+  output?: TimelineEventOutput | null;
+}
+
+function shortDetail(ev: TimelineEvent): string {
   const o = ev.output ?? {};
   if (o.files) return `${o.materialCount} files: ${o.files.slice(0, 2).join(", ")}…`;
   if (o.matched) return o.matched.length ? `Recalled: ${o.matched[0]}` : "No prior memory matched";

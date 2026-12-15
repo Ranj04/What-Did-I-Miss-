@@ -204,7 +204,7 @@ export default async function DashboardPage() {
                   </p>
                 ) : (
                   <ul className="space-y-2">
-                    {weakConcepts.slice(0, 4).map(({ memory, course }) => (
+                    {weakConcepts.slice(0, 4).map(({ memory }) => (
                       <li
                         key={memory.id}
                         className="flex items-start gap-2.5 rounded-xl bg-violet-50/50 p-2.5"
