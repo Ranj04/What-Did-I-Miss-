@@ -267,8 +267,8 @@ export interface IncomingPayload {
 export async function handleIncomingMessage(
   payload: IncomingPayload
 ): Promise<{ stored: PhotonMessage }> {
-  // TODO(photon-live): verify payload.secret === WEBHOOK_SECRET with a constant
-  // time compare and validate the platform signature header before trusting body.
+  // The caller (app/api/photon/webhook) has already checked PHOTON_WEBHOOK_SECRET
+  // with a constant-time compare and validated the payload.
   const userId = payload.userId ?? "user_demo";
   const courseId = payload.courseId ?? "course_csc413";
   const platform = payload.platform ?? DEFAULT_PLATFORM;
