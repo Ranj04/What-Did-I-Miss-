@@ -7,9 +7,10 @@ export const runtime = "edge";
 export default async function MemoryPage({
   params,
 }: {
-  params: { courseId: string };
+  params: Promise<{ courseId: string }>;
 }) {
-  const memories = await getCourseMemories(params.courseId);
+  const { courseId } = await params;
+  const memories = await getCourseMemories(courseId);
 
   return (
     <div>
@@ -21,7 +22,7 @@ export default async function MemoryPage({
           see what changed.
         </p>
       </div>
-      <MemoryPanel courseId={params.courseId} memories={memories} />
+      <MemoryPanel courseId={courseId} memories={memories} />
     </div>
   );
 }

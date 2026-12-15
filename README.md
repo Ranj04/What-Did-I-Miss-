@@ -204,7 +204,7 @@ Reset anytime with **Reset demo** (dashboard) or `POST /api/demo/reset`.
 
 ## Deployment
 
-The app is a standard Next.js 14 App Router project and every route/page declares
+The app is a standard Next.js 16 App Router project and every route/page declares
 `runtime = "edge"`, so it deploys to edge platforms cleanly.
 
 1. **Butterbase Edge SSR (primary).** The backend already lives on Butterbase

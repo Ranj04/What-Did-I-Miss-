@@ -10,9 +10,10 @@ export const runtime = "edge";
 export default async function MessagesPage({
   params,
 }: {
-  params: { courseId: string };
+  params: Promise<{ courseId: string }>;
 }) {
-  const messages = await listPhotonMessages(params.courseId);
+  const { courseId } = await params;
+  const messages = await listPhotonMessages(courseId);
   const status = getPhotonStatus();
   const lastMessageStatus = messages[messages.length - 1]?.status;
 
@@ -29,7 +30,7 @@ export default async function MessagesPage({
       <div className="mb-5">
         <PhotonStatusPanel
           status={status}
-          courseId={params.courseId}
+          courseId={courseId}
           lastMessageStatus={lastMessageStatus}
         />
       </div>
@@ -38,7 +39,7 @@ export default async function MessagesPage({
         <p className="mb-2 text-xs font-medium uppercase tracking-wide text-slate-400">
           Trigger a message
         </p>
-        <MessageActions courseId={params.courseId} />
+        <MessageActions courseId={courseId} />
       </div>
 
       <PhotonThread messages={messages} />

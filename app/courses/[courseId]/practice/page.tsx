@@ -9,10 +9,11 @@ export const runtime = "edge";
 export default async function PracticePage({
   params,
 }: {
-  params: { courseId: string };
+  params: Promise<{ courseId: string }>;
 }) {
-  const course = await getCourse(params.courseId);
-  const materials = await listMaterials(params.courseId);
+  const { courseId } = await params;
+  const course = await getCourse(courseId);
+  const materials = await listMaterials(courseId);
   const questions = course
     ? await runQuizGenerationPipeline({ course, materials })
     : [];
@@ -29,7 +30,7 @@ export default async function PracticePage({
 
       <div className="grid gap-4">
         {questions.map((q) => (
-          <PracticeQuestion key={q.id} question={q} courseId={params.courseId} />
+          <PracticeQuestion key={q.id} question={q} courseId={courseId} />
         ))}
       </div>
 
@@ -37,7 +38,7 @@ export default async function PracticePage({
         <span className="font-medium text-slate-700">Try the demo path:</span> miss the
         REST-vs-WebSocket question, then open the{" "}
         <Link
-          href={`/courses/${params.courseId}/memory`}
+          href={`/courses/${courseId}/memory`}
           className="font-medium text-brand-600 hover:text-brand-700"
         >
           Memory tab

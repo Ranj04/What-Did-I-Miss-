@@ -17,12 +17,13 @@ export const runtime = "edge";
 export default async function CourseOverviewPage({
   params,
 }: {
-  params: { courseId: string };
+  params: Promise<{ courseId: string }>;
 }) {
-  const course = await getCourse(params.courseId);
-  const materials = await listMaterials(params.courseId);
-  const assignments = await listAssignments(params.courseId);
-  const memories = await listMemoryRefs(params.courseId);
+  const { courseId } = await params;
+  const course = await getCourse(courseId);
+  const materials = await listMaterials(courseId);
+  const assignments = await listAssignments(courseId);
+  const memories = await listMemoryRefs(courseId);
   const activeMemories = memories.filter((m) => m.status === "active");
 
   if (!course) return null;
@@ -32,7 +33,7 @@ export default async function CourseOverviewPage({
       <div className="lg:col-span-2 grid gap-5">
         {/* Catch-up CTA — the primary action on this course */}
         <Link
-          href={`/courses/${params.courseId}/catchup`}
+          href={`/courses/${courseId}/catchup`}
           className="group flex items-center justify-between gap-4 rounded-2xl border border-brand-200/60 bg-gradient-to-br from-brand-600 to-brand-700 p-5 text-white shadow-soft transition hover:shadow-lift"
         >
           <div className="flex items-center gap-3.5">
@@ -60,7 +61,7 @@ export default async function CourseOverviewPage({
             count={materials.length}
             action={
               <Link
-                href={`/courses/${params.courseId}/materials`}
+                href={`/courses/${courseId}/materials`}
                 className="text-xs font-medium text-brand-600 hover:text-brand-700"
               >
                 View all →

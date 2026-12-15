@@ -12,10 +12,11 @@ export default async function CourseLayout({
   params,
 }: {
   children: React.ReactNode;
-  params: { courseId: string };
+  params: Promise<{ courseId: string }>;
 }) {
-  const course = await getCourse(params.courseId);
-  const assignments = course ? await listAssignments(params.courseId) : [];
+  const { courseId } = await params;
+  const course = await getCourse(courseId);
+  const assignments = course ? await listAssignments(courseId) : [];
   const nextAssignment = assignments
     .slice()
     .sort((a, b) => a.dueDate.localeCompare(b.dueDate))[0];
@@ -43,7 +44,7 @@ export default async function CourseLayout({
         </div>
       )}
 
-      <CourseTabs courseId={params.courseId} />
+      <CourseTabs courseId={courseId} />
       {children}
     </div>
   );

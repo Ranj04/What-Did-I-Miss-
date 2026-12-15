@@ -10,9 +10,10 @@ export const runtime = "edge";
 export default async function MaterialsPage({
   params,
 }: {
-  params: { courseId: string };
+  params: Promise<{ courseId: string }>;
 }) {
-  const materials = await listMaterials(params.courseId);
+  const { courseId } = await params;
+  const materials = await listMaterials(courseId);
 
   return (
     <div className="grid gap-6 lg:grid-cols-2">
@@ -34,7 +35,7 @@ export default async function MaterialsPage({
       </div>
       <div>
         <SectionHeader title="Add new material" />
-        <MaterialUploader courseId={params.courseId} />
+        <MaterialUploader courseId={courseId} />
       </div>
     </div>
   );

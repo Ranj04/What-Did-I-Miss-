@@ -4,7 +4,12 @@ import { INTEGRATION_META, INTEGRATION_ORDER } from "@/components/ui/Integration
 export const dynamic = "force-dynamic";
 export const runtime = "edge";
 
-export default function CatchUpPage({ params }: { params: { courseId: string } }) {
+export default async function CatchUpPage({
+  params,
+}: {
+  params: Promise<{ courseId: string }>;
+}) {
+  const { courseId } = await params;
   return (
     <div className="mx-auto max-w-3xl">
       <div className="mb-5">
@@ -29,7 +34,7 @@ export default function CatchUpPage({ params }: { params: { courseId: string } }
           })}
         </div>
       </div>
-      <CatchUpForm courseId={params.courseId} />
+      <CatchUpForm courseId={courseId} />
     </div>
   );
 }
