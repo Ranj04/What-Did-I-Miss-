@@ -125,7 +125,7 @@ Every route works with no keys under `npm run dev`. In a production build (`NODE
 
 - `/api/demo/reset`, `/api/photon/send` and `/api/photon/test` are admin-only. They need `ADMIN_TOKEN`, sent as the `x-admin-token` header (or `Authorization: Bearer …`), and refuse every request while `ADMIN_TOKEN` is unset. The browser never sends the token, so in a production build **Reset demo**, **Send Test Message**, **Send Deadline Update** and **Send Practice Nudge** show the refusal instead of running (**Start Demo** still opens the dashboard).
 - `/api/photon/webhook` needs `PHOTON_WEBHOOK_SECRET`, sent as the `x-photon-webhook-secret` header or a `secret` field in the JSON body, and refuses every request while it is unset. The browser never sends the secret, so **Simulate Incoming Question** only works under `npm run dev` with no secret set.
-- These routes and the webhook are rate limited per client IP. The limiter keeps its counts in memory, so each server or edge instance counts on its own.
+- These routes, the webhook, and the public write routes (`/api/catchup/generate`, `/api/memory/search`, `/api/memory/write`, `/api/materials/ingest`, `/api/quiz/submit`, `POST /api/courses`) are rate limited per client IP in every environment. The limiter keeps its counts in memory, so each server or edge instance counts on its own.
 
 ---
 

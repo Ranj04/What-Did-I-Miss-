@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { supersedeMemory, writeMemory } from "@/lib/xtrace";
 import { badRequest, serverError } from "@/lib/http";
+import { guardRate } from "@/lib/security";
 import {
   enumValue,
   idString,
@@ -18,6 +19,9 @@ import {
 export const runtime = "edge";
 
 export async function POST(req: Request) {
+  const limited = guardRate(req, "memory-write", 20);
+  if (limited) return limited;
+
   try {
     let json: unknown;
     try {

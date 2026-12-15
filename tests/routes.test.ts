@@ -4,6 +4,7 @@ import { POST as createCourse } from "@/app/api/courses/route";
 import { POST as writeMemory } from "@/app/api/memory/write/route";
 import { POST as submitQuiz } from "@/app/api/quiz/submit/route";
 import { resetDb } from "@/lib/store";
+import { resetRateLimits } from "@/lib/security";
 
 function jsonRequest(url: string, body: unknown): Request {
   return new Request(url, {
@@ -16,6 +17,7 @@ function jsonRequest(url: string, body: unknown): Request {
 describe("API route validation and errors", () => {
   beforeEach(() => {
     resetDb();
+    resetRateLimits();
   });
 
   it("returns 400 for missing fields", async () => {

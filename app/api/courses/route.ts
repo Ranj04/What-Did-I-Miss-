@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createCourse, listCourses } from "@/lib/butterbase";
 import { badRequest, serverError } from "@/lib/http";
+import { guardRate } from "@/lib/security";
 import {
   objectValue,
   optionalString,
@@ -22,6 +23,9 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
+  const limited = guardRate(req, "courses-create", 10);
+  if (limited) return limited;
+
   try {
     let json: unknown;
     try {

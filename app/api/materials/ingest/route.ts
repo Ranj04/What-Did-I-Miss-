@@ -3,6 +3,7 @@ import { storeMaterial } from "@/lib/butterbase";
 import { runDocumentIngestionPipeline } from "@/lib/rocketride";
 import { writeMemory } from "@/lib/xtrace";
 import { badRequest, serverError } from "@/lib/http";
+import { guardRate } from "@/lib/security";
 import {
   enumValue,
   idString,
@@ -17,6 +18,9 @@ import {
 export const runtime = "edge";
 
 export async function POST(req: Request) {
+  const limited = guardRate(req, "materials-ingest", 10);
+  if (limited) return limited;
+
   try {
     let json: unknown;
     try {

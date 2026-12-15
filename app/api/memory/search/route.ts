@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { searchMemory } from "@/lib/xtrace";
 import { runPhotonReplyPipeline } from "@/lib/rocketride";
 import { badRequest, serverError } from "@/lib/http";
+import { guardRate } from "@/lib/security";
 import {
   idString,
   objectValue,
@@ -16,6 +17,9 @@ import {
 export const runtime = "edge";
 
 export async function POST(req: Request) {
+  const limited = guardRate(req, "memory-search", 20);
+  if (limited) return limited;
+
   try {
     let json: unknown;
     try {

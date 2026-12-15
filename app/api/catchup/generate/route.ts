@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { runCatchUpAgent } from "@/lib/agents";
 import { badRequest, serverError } from "@/lib/http";
+import { guardRate } from "@/lib/security";
 import {
   dateString,
   idString,
@@ -15,6 +16,9 @@ import {
 export const runtime = "edge";
 
 export async function POST(req: Request) {
+  const limited = guardRate(req, "catchup", 10);
+  if (limited) return limited;
+
   try {
     let json: unknown;
     try {
