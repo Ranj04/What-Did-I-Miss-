@@ -100,6 +100,16 @@ describe("API route validation and errors", () => {
     );
     expect(same.status).toBe(200);
     expect((await same.json()).superseded.status).toBe("superseded");
+
+    const again = await writeMemory(
+      jsonRequest("http://localhost/api/memory/write", {
+        courseId: "course_other",
+        memoryText: "Quiz moved to Wednesday.",
+        memoryType: "deadline",
+        supersedesMemoryId: otherId,
+      })
+    );
+    expect(again.status).toBe(409);
   });
 
   it("accepts a valid catch-up request and ignores a client userId", async () => {

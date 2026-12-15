@@ -47,6 +47,9 @@ export async function POST(req: Request) {
           { status: 404 }
         );
       }
+      if (existing.status !== "active") {
+        return NextResponse.json({ error: "memory is already superseded" }, { status: 409 });
+      }
       const result = await supersedeMemory(supersedesMemoryId, {
         userId,
         courseId,
