@@ -119,7 +119,7 @@ export async function supersedeMemory(
     // TODO(xtrace-live): XTrace supports first-class supersession so the history
     // chain is preserved and recall returns the current fact by default.
     try {
-      await xtFetch(`/memories/${oldMemoryId}/supersede`, {
+      await xtFetch(`/memories/${encodeURIComponent(oldMemoryId)}/supersede`, {
         method: "POST",
         body: JSON.stringify(newMemory),
       });

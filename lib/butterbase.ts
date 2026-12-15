@@ -36,7 +36,7 @@ const BASE = process.env.NEXT_PUBLIC_BUTTERBASE_URL;
 const KEY = process.env.BUTTERBASE_API_KEY;
 const APP_ID = process.env.BUTTERBASE_APP_ID;
 const GATEWAY_KEY = process.env.BUTTERBASE_MODEL_GATEWAY_KEY;
-const DATA_BASE = BASE && APP_ID ? `${BASE}/v1/${APP_ID}` : "";
+const DATA_BASE = BASE && APP_ID ? `${BASE}/v1/${encodeURIComponent(APP_ID)}` : "";
 
 export function isLive(): boolean {
   return butterbaseConnected();
@@ -117,7 +117,10 @@ async function L_list<T>(table: string, params: Record<string, string | undefine
 }
 async function L_get<T>(table: string, id: string): Promise<T | undefined> {
   try {
-    const row = (await dfetch(`/${table}/${id}`)) as Record<string, unknown> | null;
+    const row = (await dfetch(`/${table}/${encodeURIComponent(id)}`)) as Record<
+      string,
+      unknown
+    > | null;
     return row ? fromRow<T>(row) : undefined;
   } catch {
     return undefined; // 404 -> not found
@@ -131,14 +134,14 @@ async function L_insert<T>(table: string, obj: Record<string, unknown>): Promise
   return fromRow<T>(row);
 }
 async function L_patch<T>(table: string, id: string, patch: Record<string, unknown>): Promise<T> {
-  const row = (await dfetch(`/${table}/${id}`, {
+  const row = (await dfetch(`/${table}/${encodeURIComponent(id)}`, {
     method: "PATCH",
     body: JSON.stringify(toRow(patch)),
   })) as Record<string, unknown>;
   return fromRow<T>(row);
 }
 async function L_delete(table: string, id: string): Promise<void> {
-  await dfetch(`/${table}/${id}`, { method: "DELETE" });
+  await dfetch(`/${table}/${encodeURIComponent(id)}`, { method: "DELETE" });
 }
 
 // ---- demo-identity resolution (live) ---------------------------------------
@@ -539,7 +542,7 @@ export async function modelGatewayChat(opts: {
       ...(opts.system ? [{ role: "system" as const, content: opts.system }] : []),
       { role: "user" as const, content: opts.prompt },
     ];
-    const res = await fetch(`${BASE}/v1/${APP_ID}/chat/completions`, {
+    const res = await fetch(`${BASE}/v1/${encodeURIComponent(APP_ID)}/chat/completions`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
       body: JSON.stringify({
